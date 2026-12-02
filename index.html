@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Offline trading desk reference: risk, market context, order flow, volume profile, VWAP, crypto options, validation and psychology.">
+<title>Trading Desk Handbook</title>
+<style>
+:root{
+  --bg:#0e1217;--panel:#161c24;--panel2:#1d2530;--text:#e4e9ef;--muted:#97a3b1;--line:#2b3542;
+  --accent:#4fb3a9;--warn:#e0a84f;--danger:#e27474;--ok:#70c58f;--focus:#7aa2f7;
+  --sidebar-w:260px;--top-h:56px;
+}
+[data-theme="light"]{
+  --bg:#f4f6f9;--panel:#ffffff;--panel2:#eef2f6;--text:#18202b;--muted:#516070;--line:#d3dbe4;
+  --accent:#17766e;--warn:#8a5f0c;--danger:#a83232;--ok:#24713f;--focus:#2050c8;
+}
+html{color-scheme:dark}
+[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--panel);color:var(--text);padding:8px 12px;z-index:50}
+.skip:focus{left:8px}
+.topbar{position:sticky;top:0;z-index:20;height:var(--top-h);display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;white-space:nowrap}
+.search{flex:1;min-width:0;max-width:520px;margin-left:auto}
+.search input{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+.btn{font:inherit;font-size:14px;padding:7px 12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#06100f;border-color:var(--accent)}
+.btn.danger{color:var(--danger)}
+.menu-btn{display:none}
+.layout{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);min-height:calc(100vh - var(--top-h))}
+.sidebar{position:sticky;top:var(--top-h);height:calc(100vh - var(--top-h));overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:14px 12px}
+.nav{list-style:none;margin:0;padding:0}
+.nav>li{margin-bottom:10px}
+.nav-part{display:block;font-weight:600;text-decoration:none;color:var(--text);padding:4px 6px;border-radius:6px}
+.nav-part:hover{background:var(--panel2)}
+.nav-sub{list-style:none;margin:2px 0 0;padding:0 0 0 10px;border-left:1px solid var(--line)}
+.nav-sub a{display:block;font-size:13px;color:var(--muted);text-decoration:none;padding:2px 6px}
+.nav-sub a:hover{color:var(--text)}
+.content{min-width:0;max-width:980px;padding:24px clamp(14px,3vw,36px) 48px}
+h1{font-size:24px;margin:0 0 6px}
+h2{font-size:19px;margin:30px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.lead{color:var(--muted);margin:0 0 12px}
+.msg{color:var(--muted);font-size:14px;margin:6px 0}
+.empty{color:var(--muted);text-align:center}
+.note{border-left:3px solid var(--warn);background:var(--panel2);padding:10px 14px;border-radius:6px;margin:14px 0;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.card>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;font-weight:600}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary::after{content:"+";color:var(--muted);font-weight:400;font-size:18px;margin-left:auto}
+.card[open]>summary::after{content:"-"}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);letter-spacing:.02em}
+.b-entry{color:var(--ok);border-color:var(--ok)}
+.b-risk{color:var(--danger);border-color:var(--danger)}
+.b-context{color:var(--warn);border-color:var(--warn)}
+.b-flow{color:var(--accent);border-color:var(--accent)}
+.b-options{color:var(--focus);border-color:var(--focus)}
+.b-psych{color:var(--muted)}
+.topic-body{padding:2px 16px 16px;display:grid;gap:12px}
+.fld h4{margin:0 0 3px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.fld p{margin:0}
+.fld ul,.fld ol{margin:0;padding-left:20px}
+.fld li{margin:2px 0}
+.diagram{max-width:420px}
+.diagram svg{width:100%;height:auto;display:block;background:var(--panel2);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+.table-wrap{overflow-x:auto}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0}
+.tool h3{margin:0 0 4px;font-size:17px}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+textarea{min-height:60px;resize:vertical}
+.out{background:var(--panel2);border-radius:8px;padding:12px;margin-top:8px}
+.out dl,.defs{margin:0}
+.out dt{color:var(--muted);font-size:13px}
+.out dd{margin:0 0 8px;font-weight:600;font-size:16px}
+.errors{color:var(--danger);margin:6px 0 0;padding-left:18px}
+.verdict{font-weight:600;margin:8px 0 0}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.checklist label{display:flex;align-items:center;gap:10px;color:var(--text);font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+.checklist input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.journal-wrap{overflow-x:auto;margin-top:12px}
+.journal-wrap td{font-size:13px}
+footer{border-top:1px solid var(--line);padding:18px clamp(14px,3vw,36px);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+@media (max-width:900px){
+  .menu-btn{display:inline-flex}
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;top:0;left:0;height:100vh;width:min(84vw,300px);padding-top:calc(var(--top-h) + 10px);transform:translateX(-105%);transition:transform .2s ease;z-index:30}
+  .sidebar.open{transform:none;box-shadow:0 0 30px rgba(0,0,0,.5)}
+  .search{max-width:none}
+}
+@media (max-width:560px){
+  .brand{display:none}
+  .topbar{gap:8px;padding:0 10px}
+}
+@media print{
+  *{color:#000!important;background:#fff!important;border-color:#888!important;box-shadow:none!important}
+  .no-print,.sidebar,.topbar,.menu-btn,.btn{display:none!important}
+  .layout{display:block}
+  .content{max-width:none;padding:0}
+  .card{break-inside:avoid;margin:6px 0}
+  .card>summary::after{display:none}
+  .topic-body{padding:0 0 8px}
+  .tool{break-inside:avoid}
+  h2{break-after:avoid}
+  a{text-decoration:none}
+  input,select,textarea{border:1px solid #888!important}
+}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px">This handbook needs JavaScript to display topics, search and tools.</p></noscript>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar no-print">
+  <button class="btn menu-btn" id="menuBtn" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button>
+  <div class="brand">Trading Desk Handbook</div>
+  <div class="search">
+    <label for="search" class="sr-only">Search topics</label>
+    <input id="search" type="search" placeholder="Search topics (press / to focus)" autocomplete="off">
+  </div>
+  <button class="btn" id="themeBtn" type="button">Light mode</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar no-print" id="sidebar" aria-label="Handbook sections">
+    <ul class="nav" id="nav"></ul>
+    <p class="msg" style="margin-top:14px"><a href="#tools">Jump to tools</a></p>
+  </nav>
+
+  <main class="content" id="main" tabindex="-1">
+    <h1>Trading Desk Handbook</h1>
+    <p class="lead">A short reference to open before and during sessions. Each topic answers five things: what it is, how traders use it, how to spot it, how it changes the decision, and the common mistake.</p>
+    <div class="note">Educational reference. Not financial advice. No method here is guaranteed to be profitable. Crypto options and futures carry high risk, including loss of the full amount invested.</div>
+    <p class="msg">Expand any card. To save a section as PDF, use Print (Ctrl/Cmd+P) and choose Save as PDF.</p>
+    <p class="msg">Last updated: <span id="updatedTop"></span></p>
+
+    <p id="noResults" class="empty" hidden>No topics match. Try a shorter word.</p>
+    <div id="parts"></div>
+
+    <section id="tools" aria-labelledby="tools-h">
+      <h2 id="tools-h">Practical tools</h2>
+      <p class="msg">Tool data is stored only in this browser (localStorage). Clearing site data erases it.</p>
+
+      <div class="tool" id="tool-checklist">
+        <h3>1. Pre-trade checklist</h3>
+        <p class="msg" id="clDone" aria-live="polite"></p>
+        <ul class="checklist" id="clList"></ul>
+        <div class="row-actions no-print"><button class="btn" id="clReset" type="button">Reset</button></div>
+      </div>
+
+      <div class="tool" id="tool-size">
+        <h3>2. Position size calculator</h3>
+        <p class="msg">Size = risk amount ÷ stop distance. Sample values are prefilled; edit freely. For options, size = risk amount ÷ (premium × contract multiplier), so check your exchange contract specs.</p>
+        <form id="sizeForm" novalidate>
+          <div class="tool-grid">
+            <label>Account size ($)<input name="account" type="number" min="0" step="any" value="5000"></label>
+            <label>Risk per trade (%)<input name="risk" type="number" min="0" max="100" step="any" value="1"></label>
+            <label>Entry price<input name="entry" type="number" min="0" step="any" value="65000"></label>
+            <label>Stop price<input name="stop" type="number" min="0" step="any" value="64800"></label>
+          </div>
+        </form>
+        <div class="out" id="sizeOut" aria-live="polite"></div>
+      </div>
+
+      <div class="tool" id="tool-expectancy">
+        <h3>3. Expectancy calculator</h3>
+        <p class="msg">Enter average loss as a positive number. Average win and loss must use the same unit (dollars or R).</p>
+        <form id="expForm" novalidate>
+          <div class="tool-grid">
+            <label>Number of trades<input name="trades" type="number" min="0" step="1" value="40"></label>
+            <label>Wins<input name="wins" type="number" min="0" step="1" value="16"></label>
+            <label>Average win<input name="aw" type="number" min="0" step="any" value="300"></label>
+            <label>Average loss<input name="al" type="number" min="0" step="any" value="150"></label>
+          </div>
+        </form>
+        <div class="out" id="expOut" aria-live="polite"></div>
+      </div>
+
+      <div class="tool" id="tool-journal">
+        <h3>4. Trade journal</h3>
+        <p class="msg">Outcome is your result in R (risk units): +2 for a 2R winner, -1 for a full stop-out. Leave outcome blank for an open trade.</p>
+        <form id="journalForm" novalidate>
+          <div class="tool-grid">
+            <label>Date<input name="date" type="date" required></label>
+            <label>Market<input name="market" type="text" required placeholder="BTC-PERP"></label>
+            <label>Setup<input name="setup" type="text" placeholder="VWAP pullback"></label>
+            <label>Direction
+              <select name="direction">
+                <option value="long">Long / Call</option>
+                <option value="short">Short / Put</option>
+              </select>
+            </label>
+            <label>Entry<input name="entry" type="number" min="0" step="any" required></label>
+            <label>Stop<input name="stop" type="number" min="0" step="any" required></label>
+            <label>Target<input name="target" type="number" min="0" step="any"></label>
+            <label>Size<input name="size" type="number" min="0" step="any"></label>
+            <label>Outcome (R multiple)<input name="outcome" type="number" step="0.01" placeholder="blank if open"></label>
+            <label>Mistake tag<select name="mistake"></select></label>
+          </div>
+          <label>Reason for entry<textarea name="reasonEntry"></textarea></label>
+          <label style="margin-top:10px">Reason for exit<textarea name="reasonExit"></textarea></label>
+          <div class="row-actions">
+            <button class="btn primary" type="submit">Save entry</button>
+            <button class="btn" id="exportBtn" type="button">Export CSV</button>
+            <span class="msg" id="journalMsg" aria-live="polite"></span>
+          </div>
+        </form>
+        <div class="journal-wrap">
+          <table>
+            <caption class="sr-only">Saved trade journal entries, newest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th><th scope="col">Market</th><th scope="col">Setup</th><th scope="col">Dir</th>
+                <th scope="col">Entry</th><th scope="col">Stop</th><th scope="col">Target</th><th scope="col">Size</th>
+                <th scope="col">Outcome</th><th scope="col">Mistake</th><th scope="col">Entry reason</th><th scope="col">Exit reason</th><th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="journalBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tool" id="tool-review">
+        <h3>5. Review summary</h3>
+        <p class="msg">Computed live from the journal.</p>
+        <div class="out" id="review" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <span>Educational reference. Not financial advice.</span>
+  <span>Last updated: <span id="updated"></span></span>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------
+     EDIT THIS ONE CONSTANT when you update the handbook.
+     ------------------------------------------------------------ */
+  const LAST_UPDATED = '2026-12-02';
+
+  const JOURNAL_KEY = 'hb_journal';
+  const CHECK_KEY = 'hb_checklist';
+  const THEME_KEY = 'hb_theme';
+
+  const BADGE_CLASS = {
+    Risk: 'b-risk', Sizing: 'b-risk', Entry: 'b-entry', Strategy: 'b-entry',
+    Context: 'b-context', Levels: 'b-context', Validation: 'b-context',
+    Flow: 'b-flow', Options: 'b-options', Volatility: 'b-options', Psychology: 'b-psych'
+  };
+
+  const MISTAKES = [
+    ['none', 'None'], ['fomo', 'FOMO'], ['early', 'Early exit'], ['late', 'Late exit'],
+    ['oversize', 'Oversize'], ['rules', 'Broke rules'], ['revenge', 'Revenge trade']
+  ];
+
+  const CHECK_ITEMS = [
+    'Risk % set for this trade',
+    'Invalidation defined',
+    'Stop-loss defined',
+    'Profit target defined',
+    'Position size calculated',
+    'IV checked (options)',
+    'Liquidity checked: spread and open interest',
+    'Daily loss limit not hit',
+    'Not revenge trading'
+  ];
+
+  /* ------------------------------------------------------------
+     Storage helpers (never throw)
+     ------------------------------------------------------------ */
+  const store = {
+    get(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch (e) {
+        return fallback;
+      }
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        /* storage unavailable: silently continue */
+      }
+    }
+  };
+
+  /* ------------------------------------------------------------
+     DOM helpers
+     ------------------------------------------------------------ */
+  function el(tag, attrs, text) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        if (k === 'html') node.innerHTML = attrs[k];
+        else node.setAttribute(k, attrs[k]);
+      });
+    }
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function field(parent, label, content, ordered) {
+    const wrap = el('div', { class: 'fld' });
+    wrap.append(el('h4', null, label));
+    if (Array.isArray(content)) {
+      const list = el(ordered ? 'ol' : 'ul');
+      content.forEach(function (item) { list.append(el('li', null, item)); });
+      wrap.append(list);
+    } else {
+      wrap.append(el('p', null, content));
+    }
+    parent.append(wrap);
+  }
+
+  function buildTable(spec) {
+    const wrap = el('div', { class: 'table-wrap' });
+    const table = el('table');
+    const thead = el('thead');
+    const hr = el('tr');
+    spec.head.forEach(function (h) { hr.append(el('th', { scope: 'col' }, h)); });
+    thead.append(hr);
+    table.append(thead);
+    const tbody = el('tbody');
+    spec.rows.forEach(function (r) {
+      const tr = el('tr');
+      r.forEach(function (c) { tr.append(el('td', null, c)); });
+      tbody.append(tr);
+    });
+    table.append(tbody);
+    wrap.append(table);
+    return wrap;
+  }
+
+  function defList(pairs) {
+    const d = el('dl', { class: 'defs' });
+    pairs.forEach(function (pair) {
+      d.append(el('dt', null, pair[0]));
+      d.append(el('dd', null, pair[1]));
+    });
+    return d;
+  }
+
+  function errList(errs) {
+    const ul = el('ul', { class: 'errors' });
+    errs.forEach(function (e) { ul.append(el('li', null, e)); });
+    return ul;
+  }
+
+  function money(n) {
+    return '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function num(n, d) {
+    return n.toLocaleString(undefined, { maximumFractionDigits: d === undefined ? 4 : d });
+  }
+  function toNum(v) {
+    return String(v).trim() === '' ? NaN : Number(v);
+  }
+
+  /* ------------------------------------------------------------
+     Content
+     ------------------------------------------------------------ */
+  const parts = [
+    { id: 'p1', title: 'Part 1: Risk first', short: '1. Risk first' },
+    { id: 'p2', title: 'Part 2: Market structure and context', short: '2. Structure and context' },
+    { id: 'p3', title: 'Part 3: Order flow', short: '3. Order flow' },
+    { id: 'p4', title: 'Part 4: Volume profile and VWAP', short: '4. Profile and VWAP' },
+    { id: 'p5', title: 'Part 5: Options fundamentals (crypto)', short: '5. Options fundamentals', note: 'Check settlement currency, contract multiplier and exchange rules before every options trade.' },
+    { id: 'p6', title: 'Part 6: Options positioning', short: '6. Options positioning', note: 'Positioning data differs by provider. Use it as context, never as a standalone signal.' },
+    { id: 'p7', title: 'Part 7: Strategy construction', short: '7. Strategy construction' },
+    { id: 'p8', title: 'Part 8: Validation and review', short: '8. Validation and review' },
+    { id: 'p9', title: 'Part 9: Psychology and discipline', short: '9. Psychology' }
+  ];
+
+  const VOLUME_PROFILE_SVG = `<svg viewBox="0 0 360 220" role="img" aria-labelledby="vpTitle">
+<title id="vpTitle">Volume profile sketch with value area, POC, VAH, VAL and a low-volume node</title>
+<rect x="20" y="20" width="30" height="12" style="fill:var(--muted);opacity:.6"/>
+<rect x="20" y="36" width="45" height="12" style="fill:var(--muted);opacity:.6"/>
+<rect x="20" y="52" width="60" height="12" style="fill:var(--muted);opacity:.6"/>
+<rect x="20" y="68" width="80" height="12" style="fill:var(--accent);opacity:.75"/>
+<rect x="20" y="84" width="110" height="12" style="fill:var(--accent);opacity:.75"/>
+<rect x="20" y="100" width="150" height="12" style="fill:var(--accent);opacity:.75"/>
+<rect x="20" y="116" width="170" height="12" style="fill:var(--accent);opacity:.95"/>
+<rect x="20" y="132" width="140" height="12" style="fill:var(--accent);opacity:.75"/>
+<rect x="20" y="148" width="100" height="12" style="fill:var(--accent);opacity:.75"/>
+<rect x="20" y="164" width="70" height="12" style="fill:var(--accent);opacity:.75"/>
+<rect x="20" y="180" width="45" height="12" style="fill:var(--muted);opacity:.6"/>
+<rect x="20" y="196" width="25" height="12" style="fill:var(--muted);opacity:.6"/>
+<line x1="15" y1="67" x2="345" y2="67" style="stroke:var(--text);stroke-dasharray:4 3"/>
+<line x1="15" y1="122" x2="345" y2="122" style="stroke:var(--accent);stroke-width:2"/>
+<line x1="15" y1="177" x2="345" y2="177" style="stroke:var(--text);stroke-dasharray:4 3"/>
+<line x1="70" y1="42" x2="245" y2="42" style="stroke:var(--muted);stroke-dasharray:2 3"/>
+<text x="250" y="64" style="fill:var(--text);font-size:12px">VAH</text>
+<text x="250" y="119" style="fill:var(--accent);font-size:12px">POC</text>
+<text x="250" y="174" style="fill:var(--text);font-size:12px">VAL</text>
+<text x="250" y="46" style="fill:var(--muted);font-size:12px">LVN (thin)</text>
+<text x="20" y="216" style="fill:var(--muted);font-size:11px">Shaded: value area (about 70% of volume)</text>
+</svg>`;
+
+  const DELTA_DIVERGENCE_SVG = `<svg viewBox="0 0 360 200" role="img" aria-labelledby="ddTitle">
+<title id="ddTitle">Delta divergence sketch: price makes a higher high while CVD makes a lower high</title>
+<polyline points="20,150 60,90 95,125 140,60 180,105 230,40 275,95 330,20" style="fill:none;stroke:var(--text);stroke-width:2"/>
+<polyline points="20,150 60,110 95,125 140,72 180,100 230,84 275,105 330,100" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:5 3"/>
+<circle cx="230" cy="40" r="4" style="fill:var(--text)"/>
+<circle cx="230" cy="84" r="4" style="fill:var(--accent)"/>
+<text x="170" y="22" style="fill:var(--warn);font-size:12px">Divergence</text>
+<text x="20" y="186" style="fill:var(--muted);font-size:11px">Solid: price (higher high). Dashed: CVD (lower high).</text>
+</svg>`;
+
+  const topics = [
+    /* ---------- Part 1: Risk first ---------- */
+    {
+      id: 'position-sizing', part: 'p1', title: 'Position sizing', badges: ['Risk', 'Entry'],
+      keys: 'size units risk percent stop distance account',
+      what: 'Sets how many units you trade so that a stop-out costs a fixed share of your account.',
+      use: 'Calculate size after you know entry and stop, never before. Size follows the stop, not your conviction.',
+      identify: [
+        'Risk amount = account × risk %',
+        'Stop distance = |entry − stop|',
+        'Size = risk amount ÷ stop distance',
+        'Example: $5,000 × 1% = $50; stop $200 away; size = 0.25 units'
+      ],
+      decision: 'If the stop is wider, size goes down. If the stop is tighter, size goes up, but dollar risk stays the same.',
+      mistake: 'Choosing size first and then placing the stop wherever it fits.'
+    },
+    {
+      id: 'volatility-sizing', part: 'p1', title: 'Volatility-adjusted sizing', badges: ['Risk', 'Volatility'],
+      keys: 'ATR implied volatility IV scale down size',
+      what: 'Scales size down when the market is more volatile, so a wider stop does not mean more risk.',
+      use: 'Set the stop in ATR multiples, then size from that distance. Cut size when IV or ATR jumps.',
+      identify: [
+        'ATR (average true range) has risen sharply versus its recent average',
+        'Stop = 2 × ATR, so size = risk amount ÷ (2 × ATR)',
+        'For options, IV is well above its own recent range'
+      ],
+      decision: 'If ATR doubles and your stop is 2 × ATR, the stop distance doubles, so size halves.',
+      mistake: 'Keeping the same units when volatility doubled. Real risk per trade roughly doubles.'
+    },
+    {
+      id: 'risk-of-ruin', part: 'p1', title: 'Risk of ruin', badges: ['Risk'],
+      keys: 'drawdown recovery compound losing streak',
+      what: 'The chance that losses get deep enough to stop you trading. Small losses compound, and deep drawdowns need large gains to recover.',
+      use: 'Keep per-trade risk small enough that a normal losing streak leaves you still trading.',
+      identify: [
+        'Rough check: losing streak length × risk % ≈ drawdown (10 losses × 1% ≈ 10%)',
+        'Gain needed to recover = loss ÷ (1 − loss)'
+      ],
+      table: {
+        head: ['Drawdown', 'Gain needed to recover'],
+        rows: [['10%', '11%'], ['20%', '25%'], ['30%', '43%'], ['50%', '100%'], ['75%', '300%']]
+      },
+      decision: 'If a 10-trade losing streak at your risk % would cut the account by more than about 15%, reduce risk per trade.',
+      mistake: 'Raising size after losses to win them back. A 50% drawdown needs a 100% gain.'
+    },
+    {
+      id: 'capital-preservation', part: 'p1', title: 'Capital preservation', badges: ['Risk'],
+      keys: 'daily loss weekly loss max drawdown consecutive losses limits',
+      what: 'Hard limits that stop a bad session from becoming a bad account.',
+      use: 'Write the limits before the session starts and treat them as stops, not suggestions.',
+      identify: [
+        'Max daily loss, for example 2% of account',
+        'Max weekly loss, for example 5% of account',
+        'Stop after 3 consecutive losing trades',
+        'Max drawdown from peak, for example 15%: review the system before trading again'
+      ],
+      decision: 'If a limit is hit, stop trading for that period. Review the journal, not the market.',
+      mistake: 'Taking "one more trade" to recover a loss.'
+    },
+
+    /* ---------- Part 2: Market structure and context ---------- */
+    {
+      id: 'market-regime', part: 'p2', title: 'Market regime', badges: ['Context'],
+      keys: 'trend range ADX higher highs sideways regime',
+      what: 'Whether price is trending or rotating in a range. Each calls for a different approach.',
+      use: 'Match the strategy to the regime: pullbacks and breakouts in trends, fades at range edges in ranges.',
+      identify: [
+        'Trend: higher highs and higher lows (or the reverse), with pullbacks that hold',
+        'Range: repeated tests of the same high and low without acceptance outside',
+        'ADX (trend strength) below about 20 suggests a weak trend; a common rule of thumb, not a law'
+      ],
+      decision: 'If trending, trade with the trend and avoid fading it. If ranging, fade range edges and avoid chasing breakouts.',
+      mistake: 'Running a trend strategy in a range, where most breakouts reverse.'
+    },
+    {
+      id: 'balance-imbalance', part: 'p2', title: 'Balance vs imbalance', badges: ['Context'],
+      keys: 'value area acceptance balance imbalance auction',
+      what: 'Balance: price rotates around a value area with two-way trade. Imbalance: one side controls price and moves fast through thin areas.',
+      use: 'Expect mean reversion in balance and continuation in imbalance.',
+      identify: [
+        'Balance: overlapping bars, with volume concentrated in one zone',
+        'Imbalance: fast moves through low-volume areas',
+        'Acceptance: price holds and trades outside value for several bars'
+      ],
+      decision: 'If price accepts outside value, expect the imbalance to continue. If it returns inside value quickly, expect balance.',
+      mistake: 'Calling a breakout real before price has been accepted outside value.'
+    },
+    {
+      id: 'liquidity-levels', part: 'p2', title: 'Liquidity levels', badges: ['Context', 'Levels'],
+      keys: 'prior high low previous day round numbers stop clusters sweep reclaim liquidity',
+      what: 'Price levels where stop orders and resting orders tend to cluster.',
+      use: 'Use them as targets and invalidation points. Sweeps often precede reversals.',
+      identify: [
+        'Prior day high and low, prior swing highs and lows',
+        'Round numbers and equal highs or lows',
+        'Sweep and reclaim: price trades beyond a level, then closes back inside'
+      ],
+      decision: 'If a level is swept and reclaimed, look for entries in the reclaim direction, with the stop beyond the sweep.',
+      mistake: 'Entering on the sweep itself, before the reclaim is confirmed.'
+    },
+
+    /* ---------- Part 3: Order flow ---------- */
+    {
+      id: 'aggressor-delta', part: 'p3', title: 'Aggressor and delta', badges: ['Flow'],
+      keys: 'aggressor delta buy sell volume market orders spread',
+      what: 'The aggressor is whoever crosses the spread with a market order. Delta is aggressive buy volume minus aggressive sell volume for each candle.',
+      use: 'Shows who is pushing price, bar by bar. Read it at key levels, not in isolation.',
+      identify: [
+        'Positive delta: more volume bought at the ask than sold at the bid',
+        'Large delta with little price movement: something is absorbing it',
+        'Delta flipping sign at a level can show a change in control'
+      ],
+      decision: 'If delta is strongly positive but price fails at a level, the buying is weak. Wait for confirmation before acting.',
+      mistake: 'Trading delta alone, without location or context.'
+    },
+    {
+      id: 'cvd', part: 'p3', title: 'Cumulative volume delta (CVD)', badges: ['Flow'],
+      keys: 'CVD cumulative delta divergence',
+      what: 'The running total of delta since the session began.',
+      use: 'Shows whether net aggression is building in the direction of price.',
+      identify: [
+        'CVD rising with price: the move is supported by aggression',
+        'Divergence: price makes a new high while CVD makes a lower high',
+        'Divergences can persist, so treat them as warnings, not reversal signals'
+      ],
+      svg: DELTA_DIVERGENCE_SVG,
+      decision: 'If price makes a new high and CVD does not, treat the high as suspect and wait for confirmation before adding longs.',
+      mistake: 'Expecting every divergence to reverse price straight away.'
+    },
+    {
+      id: 'footprint', part: 'p3', title: 'Footprint chart reading', badges: ['Flow'],
+      keys: 'footprint imbalance stacked imbalances bid ask volume per price',
+      what: 'A chart that shows bid and ask volume at each price level inside each candle.',
+      use: 'Reveals where aggression happened within a bar, especially at key levels.',
+      identify: [
+        'Imbalance: ask volume several times the bid at a price, often 3:1 or more',
+        'Stacked imbalances: three or more in a row',
+        'Use the same imbalance threshold every time and record it in your notes'
+      ],
+      decision: 'Stacked buy imbalances at a support zone support long setups. Stacked sell imbalances at resistance support short setups.',
+      mistake: 'Taking every imbalance. Stacked imbalances at key levels matter far more than single ones.'
+    },
+    {
+      id: 'absorption', part: 'p3', title: 'Absorption', badges: ['Flow', 'Levels'],
+      keys: 'absorption heavy volume little movement passive buyers sellers',
+      what: 'Heavy volume trades into a level while price barely moves. A passive party is soaking up the aggression.',
+      use: 'Signals that a level may hold or flip, and gives a logical place to define risk.',
+      identify: [
+        'High volume on a bar with a small range',
+        'Delta strongly one-sided, but the close does not follow it',
+        'The level holds across repeated tests'
+      ],
+      decision: 'If sellers keep hitting a level with no further drop and price reclaims it, lean long with the stop below the level. If the level breaks, the idea is invalid.',
+      mistake: 'Calling absorption after a single test. Wait for repeated evidence.'
+    },
+
+    /* ---------- Part 4: Volume profile and VWAP ---------- */
+    {
+      id: 'volume-profile', part: 'p4', title: 'Volume profile basics', badges: ['Context', 'Levels'],
+      keys: 'POC VAH VAL value area HVN LVN volume profile nodes',
+      what: 'A histogram of traded volume by price for a chosen period.',
+      use: 'Finds where value is accepted and where price tends to move quickly.',
+      identify: [
+        'POC: the price with the most volume',
+        'VAH and VAL: edges of the value area, usually the zone holding about 70% of volume',
+        'HVN: thick, high-volume nodes, which often act as areas of support, resistance or rotation',
+        'LVN: thin, low-volume nodes, where price tends to move quickly'
+      ],
+      svg: VOLUME_PROFILE_SVG,
+      decision: 'If price rejects VAH or VAL and returns inside, expect balance. If it moves quickly through an LVN, expect travel toward the next HVN.',
+      mistake: 'Comparing charts that use different value area percentages or periods without knowing it.'
+    },
+    {
+      id: 'profile-session-vs-visible', part: 'p4', title: 'Session vs visible-range profile', badges: ['Context'],
+      keys: 'session profile visible range fixed range composite',
+      what: 'A session profile covers one trading session. A visible-range profile covers whatever is on screen.',
+      use: 'Session profiles for intraday levels. Fixed-range profiles anchored to a swing for multi-day context.',
+      identify: [
+        'Session profile resets at each session open',
+        'Visible-range profile changes every time you zoom or scroll',
+        'Fixed-range profile stays put between the swing points you choose'
+      ],
+      decision: 'If you are trading the current day, use the session profile. If you are trading a multi-day swing, anchor a fixed range to that swing.',
+      mistake: 'Zooming the chart and then trusting levels that moved with the view.'
+    },
+    {
+      id: 'vwap', part: 'p4', title: 'VWAP', badges: ['Entry', 'Context'],
+      keys: 'VWAP anchored VWAP bias pullback reclaim volume weighted average price',
+      what: 'Volume-weighted average price for the session: the average price paid by volume so far.',
+      use: 'Gives bias (above is bullish, below is bearish) and pullback entries. It is not a standalone signal.',
+      identify: [
+        'In an uptrend, price pulls back to VWAP and holds above it (mirror for downtrend)',
+        'Reclaim: price dips below, then closes back above',
+        'Anchored VWAP starts from a chosen event, such as a swing low or a news release'
+      ],
+      decision: 'In an uptrend, if price pulls back to VWAP and holds, consider a long with the stop below the band. A close below VWAP removes that bias.',
+      mistake: 'Buying or selling every cross of VWAP without checking the wider context.'
+    },
+
+    /* ---------- Part 5: Options fundamentals (crypto) ---------- */
+    {
+      id: 'calls-puts', part: 'p5', title: 'Calls, puts, strike and expiry', badges: ['Options'],
+      keys: 'call put strike expiry premium option basics',
+      what: 'A call gives the right to buy at the strike. A put gives the right to sell at the strike. Both end on the expiry date.',
+      use: 'Calls express bullish views and puts express bearish ones. Buying limits your loss to the premium paid.',
+      identify: [
+        'Premium: the price the buyer pays and the seller receives',
+        'Strike: the price at which the option can be exercised',
+        'Expiry: the date the contract ends'
+      ],
+      decision: 'When buying, max loss equals the premium paid, so size by the premium. When selling, risk can be large and needs a defined structure.',
+      mistake: 'Assuming cheap options are safe. Cheap usually means far out-of-the-money with low odds.'
+    },
+    {
+      id: 'linear-inverse', part: 'p5', title: 'Linear vs inverse options', badges: ['Options'],
+      keys: 'linear inverse settlement currency coin margin P&L',
+      what: 'Linear options settle in a stablecoin or USD. Inverse options settle in the underlying coin, such as BTC.',
+      use: 'Know which type you hold so you calculate P&L in the right currency.',
+      identify: [
+        'Check the contract spec for settlement currency and margin asset',
+        'Linear: P&L is measured in USD-equivalent terms',
+        'Inverse: premium and P&L are in the coin, so your USD value also moves with the coin price'
+      ],
+      decision: 'If your account is in USD and you hold inverse contracts, count both the option and the coin move as exposure.',
+      mistake: 'Reading inverse P&L as if it were USD without converting it.'
+    },
+    {
+      id: 'greek-delta', part: 'p5', title: 'Greeks: Delta', badges: ['Options', 'Risk'],
+      keys: 'delta greeks directional exposure strike selection',
+      what: 'How much the option price changes for a $1 move in the underlying.',
+      use: 'Measures directional exposure and helps you choose a strike.',
+      identify: [
+        'Calls range from 0 to +1; puts range from 0 to −1',
+        'At-the-money options sit near ±0.5',
+        'Delta roughly approximates the chance of expiring in the money, as a rough guide only'
+      ],
+      decision: 'Pick a delta target that fits your view and size. Higher delta means more directional exposure per contract.',
+      mistake: 'Treating delta as an exact probability of expiring in the money.'
+    },
+    {
+      id: 'greek-gamma', part: 'p5', title: 'Greeks: Gamma', badges: ['Options', 'Risk'],
+      keys: 'gamma greeks delta change acceleration short gamma long gamma',
+      what: 'How fast delta changes as the underlying moves.',
+      use: 'Shows how quickly your directional exposure grows or shrinks.',
+      identify: [
+        'Highest for at-the-money options',
+        'Highest for short-dated options',
+        'Long gamma: the position gains faster as price moves in your favour'
+      ],
+      decision: 'If you are short gamma, adverse moves accelerate, so reduce size before major events close to expiry.',
+      mistake: 'Holding short gamma into a news event close to expiry.'
+    },
+    {
+      id: 'greek-theta', part: 'p5', title: 'Greeks: Theta', badges: ['Options'],
+      keys: 'theta greeks time decay daily value loss',
+      what: 'The value an option loses each day from time passing, all else equal.',
+      use: 'Buyers pay theta. Sellers collect it.',
+      identify: [
+        'Largest in the final weeks before expiry',
+        'Most visible when price is flat',
+        'For long options, theta is your ongoing cost of holding'
+      ],
+      decision: 'If you hold long options and price has not moved by your planned time, exit at the time stop.',
+      mistake: 'Holding long options "until it moves" well past the planned time stop.'
+    },
+    {
+      id: 'greek-vega', part: 'p5', title: 'Greeks: Vega', badges: ['Options', 'Volatility'],
+      keys: 'vega greeks implied volatility IV crush',
+      what: 'How much the option price changes for a 1-point change in implied volatility.',
+      use: 'Long options gain when IV rises and lose when it falls.',
+      identify: [
+        'Highest for at-the-money options',
+        'Higher for longer-dated options',
+        'An IV drop after an event can hurt a long even when price moves your way'
+      ],
+      decision: 'If you buy after an IV spike, a fall in IV (IV crush) can offset a correct directional call.',
+      mistake: 'Ignoring vega when IV is already high.'
+    },
+    {
+      id: 'iv-vs-rv', part: 'p5', title: 'Implied vs realized volatility', badges: ['Options', 'Volatility'],
+      keys: 'implied volatility realized volatility IV RV rich cheap IV rank percentile',
+      what: 'Implied volatility (IV) is the volatility priced into options. Realized volatility (RV) is the volatility price actually delivered.',
+      use: 'Compare the two to judge whether options look rich or cheap.',
+      identify: [
+        'IV above RV: options are relatively rich, which can favour sellers',
+        'IV below RV: options are relatively cheap, which can favour buyers',
+        'Check IV Rank or IV percentile against the instrument\'s own history'
+      ],
+      decision: 'Rich IV favours defined-risk premium selling. Cheap IV favours buying options or debit spreads.',
+      mistake: 'Assuming high IV always means sell. An upcoming event can justify high IV.'
+    },
+    {
+      id: 'iv-term-skew', part: 'p5', title: 'IV term structure and skew', badges: ['Options', 'Volatility'],
+      keys: 'term structure skew IV expiries strikes puts calls',
+      what: 'Term structure is IV across expiries. Skew is IV across strikes.',
+      use: 'Term structure shows how the market prices events. Skew shows demand for downside or upside protection.',
+      identify: [
+        'Term: upward sloping is normal; a near-term spike above longer expiries suggests an event',
+        'Skew: higher put IV than call IV at equal delta means downside protection is in demand',
+        'Compare the same delta across expiries, not the same strike'
+      ],
+      decision: 'If near-term IV is well above longer expiries before an event, expect IV to fall after it. Consider defined-risk spreads over outright buying.',
+      mistake: 'Comparing IV across expiries without adjusting for when the event happens.'
+    },
+    {
+      id: 'time-decay', part: 'p5', title: 'Time decay and near-expiry risk', badges: ['Options', 'Risk'],
+      keys: 'time decay expiry theta weekly options short dated',
+      what: 'Options lose time value faster as expiry approaches, especially in the final days.',
+      use: 'Short-dated options are a bet on a fast move, because time works against buyers.',
+      identify: [
+        'Under about 7 days to expiry with price flat',
+        'Premium falls faster each day as expiry nears',
+        'Your expected move time is longer than the days left'
+      ],
+      decision: 'When buying, choose an expiry longer than your expected move time, and set a time stop.',
+      mistake: 'Buying weekly options close to expiry for a slow move.'
+    },
+
+    /* ---------- Part 6: Options positioning ---------- */
+    {
+      id: 'oi-max-pain', part: 'p6', title: 'Open interest and max pain', badges: ['Options', 'Context'],
+      keys: 'open interest OI max pain strike clusters expiry pin',
+      what: 'Open interest (OI) is the number of open contracts at each strike. Max pain is the strike where option holders would collectively lose the most value at expiry.',
+      use: 'Provides context for where expiry may gravitate. Treat it as a soft reference only.',
+      identify: [
+        'Large OI clusters at specific strikes',
+        'Max pain definition and calculation vary by data provider',
+        'Its predictive value is debated; it is not a reliable target'
+      ],
+      decision: 'If price is far from a large OI cluster, do not trade the pin. Use this as one filter among many.',
+      mistake: 'Using max pain as a precise price target.'
+    },
+    {
+      id: 'gex', part: 'p6', title: 'Gamma exposure (GEX) regimes', badges: ['Options', 'Context'],
+      keys: 'GEX gamma exposure dealers positive negative flip level regime',
+      what: 'Estimated total dealer gamma exposure. It is a rough picture of how market makers may hedge as price moves.',
+      use: 'A context filter that changes which strategies to favour. Not an entry signal.',
+      identify: [
+        'Positive GEX: dealers tend to buy dips and sell rallies, which can damp moves',
+        'Negative GEX: dealers tend to sell into falls and buy rallies, which can amplify moves',
+        'The flip level is where GEX changes sign',
+        'Calculations rely on dealer-positioning assumptions and differ across data providers'
+      ],
+      decision: 'If GEX is positive, favour range-style trades. If it is negative, expect larger moves and reduce size on breakouts.',
+      mistake: 'Treating GEX levels as exact support or resistance.'
+    },
+    {
+      id: 'funding-basis', part: 'p6', title: 'Funding rate and basis', badges: ['Context'],
+      keys: 'funding rate basis perpetual futures spot premium sentiment crowded squeeze',
+      what: 'Funding rate is the periodic payment between longs and shorts on perpetual contracts, which keeps the price near spot. Basis is the futures price minus the spot price.',
+      use: 'Sentiment and crowding context.',
+      identify: [
+        'Positive funding: longs pay shorts, so longs are crowded',
+        'Negative funding: shorts pay longs, so shorts are crowded',
+        'Rising basis with rising price: bullish positioning is building'
+      ],
+      decision: 'Extreme positive funding plus a failed breakout raises long-squeeze risk (forced selling of longs). Avoid chasing longs there.',
+      mistake: 'Shorting only because funding is high. Crowded trades can stay crowded for a long time.'
+    },
+
+    /* ---------- Part 7: Strategy construction ---------- */
+    {
+      id: 'strategy-checklist', part: 'p7', title: 'Strategy construction checklist', badges: ['Strategy'],
+      keys: 'setup entry confirmation invalidation stop target size holding period checklist',
+      what: 'A written setup you can run the same way every time.',
+      use: 'Fill every line before entry. If a line is blank, there is no trade.',
+      steps: [
+        'Define the trade setup: regime, level, and the idea in one sentence',
+        'Define entry conditions: the exact trigger and price',
+        'Define confirmation signals: what else must be true',
+        'Define invalidation: the exact condition that proves the idea wrong',
+        'Define the stop-loss: a price, not a feeling',
+        'Define the profit target and any partial exits',
+        'Select the options structure (see the next card)',
+        'Select strike and expiry: delta target, days to expiry, and a liquidity check (spread and open interest)',
+        'Define position size from the stop and your risk %',
+        'Define the maximum holding period (time stop)'
+      ],
+      decision: 'If any step cannot be filled in, skip the trade. Log the skipped setup as well.',
+      mistake: 'Writing invalidation as "if it goes against me". It must be a specific price or event.'
+    },
+    {
+      id: 'options-structures', part: 'p7', title: 'Options structures and when they fit', badges: ['Options', 'Strategy'],
+      keys: 'long call long put call spread put spread covered call protective put structure',
+      what: 'Options structures shape risk and reward. Choose the simplest one that expresses your view.',
+      use: 'Match the structure to your direction, time frame and volatility view.',
+      table: {
+        head: ['Structure', 'Use when', 'Risk profile'],
+        rows: [
+          ['Long call', 'Strong bullish view, expecting a fast move', 'Loss limited to premium; costly when IV is high'],
+          ['Long put', 'Strong bearish view, expecting a fast drop', 'Loss limited to premium; costly when IV is high'],
+          ['Call spread (debit)', 'Bullish, want lower cost and less vega exposure', 'Defined risk; upside capped'],
+          ['Put spread (debit)', 'Bearish, want lower cost and less vega exposure', 'Defined risk; downside capped'],
+          ['Covered call', 'Own spot, mildly bullish, want income', 'Upside capped; still holds the downside of spot'],
+          ['Protective put', 'Own spot, want downside insurance', 'Premium cost; loss below the strike is limited']
+        ]
+      },
+      decision: 'Start with long calls, long puts and defined-risk spreads. Study undefined-risk selling in theory before considering it in practice.',
+      mistake: 'Choosing a structure by the cheapest premium instead of the payoff you need.'
+    },
+
+    /* ---------- Part 8: Validation and review ---------- */
+    {
+      id: 'backtest', part: 'p8', title: 'Backtesting', badges: ['Validation'],
+      keys: 'backtest lookahead bias data signals costs history',
+      what: 'Testing your rules on past data to see whether the idea had any edge.',
+      use: 'Find out whether the rules are worth paper trading before risking money.',
+      identify: [
+        'Record each signal: date, regime, entry, stop, target, outcome in R',
+        'Avoid lookahead bias: use only data that existed at each bar',
+        'Include fees and slippage on every trade'
+      ],
+      decision: 'If results collapse once entries are delayed by one bar, the idea is fragile. Rework it before going further.',
+      mistake: 'Tuning rules until the curve looks perfect. That is overfitting.'
+    },
+    {
+      id: 'paper-trade', part: 'p8', title: 'Paper trading', badges: ['Validation'],
+      keys: 'paper trading simulation fixed length pass fail',
+      what: 'Trading the rules live in a simulator for a fixed length.',
+      use: 'Tests execution and discipline, not only the idea.',
+      identify: [
+        'Fixed length: for example 100 trades or 3 months, whichever comes first',
+        'Pass/fail rule written in advance: positive expectancy and max drawdown under your limit',
+        'Log every signal, including the ones you skipped'
+      ],
+      decision: 'If it fails, return to backtesting and change one rule. Do not simply restart the same test.',
+      mistake: 'Ending the paper test early because results look good or bad.'
+    },
+    {
+      id: 'forward-test', part: 'p8', title: 'Forward testing', badges: ['Validation'],
+      keys: 'forward test live small size slippage real fills',
+      what: 'A small real-money test, run after paper trading passes, at reduced size.',
+      use: 'Checks real fills, slippage and your emotions under real stakes.',
+      identify: [
+        'Use reduced size, for example a quarter of planned size',
+        'Compare live results against paper results: fills and slippage',
+        'Keep the same journal and rules'
+      ],
+      decision: 'If live results fall well below paper results beyond expected slippage, stop and investigate before continuing.',
+      mistake: 'Scaling up after a few good weeks.'
+    },
+    {
+      id: 'expectancy', part: 'p8', title: 'Expectancy', badges: ['Validation'],
+      keys: 'expectancy win rate average win average loss formula edge',
+      what: 'The average result per trade. It tells you whether the system makes money on average.',
+      use: 'Judge the system on expectancy, not on win rate alone.',
+      identify: [
+        'Formula: (win rate × avg win) − (loss rate × avg loss)',
+        'Example: 40% wins, average win $300, average loss $150',
+        '0.40 × 300 − 0.60 × 150 = 120 − 90 = $30 per trade',
+        'Use the expectancy calculator below; the sample needs at least 30 trades'
+      ],
+      decision: 'Positive and stable over 30 or more trades: keep testing. Negative: rework the rules before risking more.',
+      mistake: 'Dismissing a system with a 30% win rate. It can be profitable if winners are much larger than losers.'
+    },
+    {
+      id: 'max-drawdown', part: 'p8', title: 'Max drawdown', badges: ['Validation', 'Risk'],
+      keys: 'max drawdown equity peak trough tolerance',
+      what: 'The largest drop from an equity peak to the following low, shown as a percentage.',
+      use: 'Sets size and your expectations for the bad stretches.',
+      identify: [
+        'Measure from the equity peak to the next trough, as a percentage',
+        'Compare the historical figure against what you can actually tolerate'
+      ],
+      decision: 'If historical max drawdown is more than you can live with, lower risk per trade before going live.',
+      mistake: 'Judging a system by its final return and ignoring the path that produced it.'
+    },
+    {
+      id: 'refine-retest', part: 'p8', title: 'Refining and retesting rules', badges: ['Validation'],
+      keys: 'refine rules retest change log out of sample one change at a time',
+      what: 'Changing rules one at a time, then retesting on data you have not used for tuning.',
+      use: 'Shows which rule did what, so you learn from results.',
+      identify: [
+        'Keep a change log with one change per version',
+        'Hold out a period that was not used for tuning'
+      ],
+      decision: 'If a change only improves the tuning period, reject it. If it also helps the held-out period, keep it and move to forward testing.',
+      mistake: 'Changing three rules after a bad week. You can no longer tell what helped.'
+    },
+
+    /* ---------- Part 9: Psychology and discipline ---------- */
+    {
+      id: 'revenge-trading', part: 'p9', title: 'Revenge trading', badges: ['Psychology'],
+      keys: 'revenge trading psychology loss emotional',
+      what: 'Trading to win back a loss emotionally, rather than from a setup.',
+      warning: 'Sizing up, or entering within minutes of a loss, with no new setup.',
+      rule: 'After any loss, wait for the cooldown in your rules, then take only setups from the checklist.'
+    },
+    {
+      id: 'overtrading', part: 'p9', title: 'Overtrading', badges: ['Psychology'],
+      keys: 'overtrading too many trades psychology discipline',
+      what: 'Taking more trades than your edge justifies.',
+      warning: 'More trades than your setup list allows, or entries with no checklist.',
+      rule: 'Cap trades per day in your rules. Any trade outside the setup list is not allowed.'
+    },
+    {
+      id: 'fomo', part: 'p9', title: 'FOMO', badges: ['Psychology'],
+      keys: 'FOMO fear of missing out chasing late entry psychology',
+      what: 'Fear of missing a move, which pushes you into late entries.',
+      warning: 'Chasing a move that is already extended, with an entry far from your planned level.',
+      rule: 'If price has moved past your entry zone, skip it. A missed trade is not a loss.'
+    },
+    {
+      id: 'loss-aversion', part: 'p9', title: 'Loss aversion', badges: ['Psychology'],
+      keys: 'loss aversion exits holding losers psychology',
+      what: 'Feeling losses much more strongly than equal gains, which distorts exits.',
+      warning: 'Holding losers to avoid realizing them, or closing winners early for relief.',
+      rule: 'Set exits (stop and target) before entry. Do not change them mid-trade.'
+    },
+    {
+      id: 'overconfidence', part: 'p9', title: 'Overconfidence', badges: ['Psychology'],
+      keys: 'overconfidence size increase winning streak psychology',
+      what: 'Overrating your skill after wins, which inflates position size.',
+      warning: 'Increasing size after a run of wins, or skipping the checklist because you feel sure.',
+      rule: 'Size stays at the planned risk % regardless of recent results.'
+    },
+    {
+      id: 'recency-bias', part: 'p9', title: 'Recency bias', badges: ['Psychology'],
+      keys: 'recency bias recent trades judgement psychology',
+      what: 'Giving recent results too much weight in your view of the system.',
+      warning: 'Judging the whole system by the last five trades.',
+      rule: 'Review expectancy across the full journal sample, not the last few trades.'
+    },
+    {
+      id: 'confirmation-bias', part: 'p9', title: 'Confirmation bias', badges: ['Psychology'],
+      keys: 'confirmation bias evidence position psychology invalidation',
+      what: 'Seeking evidence that agrees with the position you already hold.',
+      warning: 'Looking only for support of your bias and ignoring the invalidation level.',
+      rule: 'Before a long, write the bearish case. Before a short, write the bullish case. Check invalidation first.'
+    },
+    {
+      id: 'stop-trading-rules', part: 'p9', title: 'Pre-committed stop-trading rules', badges: ['Psychology', 'Risk'],
+      keys: 'stop trading rules daily loss consecutive losses pause review',
+      what: 'Rules that end the session, decided before the session starts.',
+      identify: [
+        'Daily loss limit reached: stop for the day',
+        'Three consecutive losses: stop for the day',
+        'Two rule breaks in one week: pause and review the journal',
+        'Feeling angry, rushed or euphoric: step away for at least 30 minutes'
+      ],
+      decision: 'These rules are not negotiable mid-session. Write them down and keep them visible.',
+      mistake: 'Deciding in the middle of a session, when judgment is already impaired.'
+    }
+  ];
+
+  topics.forEach(function (t) {
+    t._hay = [t.title, t.keys || '', t.what || '', t.badges.join(' ')].join(' ').toLowerCase();
+  });
+  const byId = {};
+  topics.forEach(function (t) { byId[t.id] = t; });
+
+  /* ------------------------------------------------------------
+     Render topics and navigation
+     ------------------------------------------------------------ */
+  function renderTopic(t) {
+    const card = el('details', { class: 'card', id: t.id });
+    const sum = el('summary');
+    sum.append(el('span', { class: 'topic-title' }, t.title));
+    const badges = el('span', { class: 'badges' });
+    t.badges.forEach(function (b) {
+      badges.append(el('span', { class: 'badge ' + (BADGE_CLASS[b] || '') }, b));
+    });
+    sum.append(badges);
+    card.append(sum);
+
+    const body = el('div', { class: 'topic-body' });
+    if (t.what) field(body, 'What it is', t.what);
+    if (t.use) field(body, 'How traders use it', t.use);
+    if (t.identify) field(body, 'How to identify it', t.identify);
+    if (t.steps) field(body, 'Checklist', t.steps, true);
+    if (t.svg) body.append(el('div', { class: 'diagram', html: t.svg }));
+    if (t.table) body.append(buildTable(t.table));
+    if (t.warning) field(body, 'Warning sign', t.warning);
+    if (t.rule) field(body, 'Counter rule', t.rule);
+    if (t.decision) field(body, 'How it changes the decision', t.decision);
+    if (t.mistake) field(body, 'Common mistake', t.mistake);
+    card.append(body);
+    return card;
+  }
+
+  const partsEl = document.getElementById('parts');
+  const navEl = document.getElementById('nav');
+
+  parts.forEach(function (p) {
+    const sec = el('section', { class: 'part', id: p.id, 'aria-labelledby': p.id + '-h' });
+    sec.append(el('h2', { id: p.id + '-h' }, p.title));
+    if (p.note) sec.append(el('p', { class: 'msg' }, p.note));
+    const mine = topics.filter(function (t) { return t.part === p.id; });
+    mine.forEach(function (t) { t._card = renderTopic(t); sec.append(t._card); });
+    partsEl.append(sec);
+    p._sec = sec;
+
+    const li = el('li');
+    li.append(el('a', { href: '#' + p.id, class: 'nav-part' }, p.short));
+    const sub = el('ul', { class: 'nav-sub' });
+    mine.forEach(function (t) {
+      const sli = el('li');
+      sli.append(el('a', { href: '#' + t.id }, t.title));
+      sub.append(sli);
+      t._nav = sli;
+    });
+    li.append(sub);
+    navEl.append(li);
+    p._nav = li;
+  });
+
+  function openTopic(id) {
+    const t = byId[id];
+    if (t && t._card) t._card.open = true;
+  }
+
+  const sidebar = document.getElementById('sidebar');
+  const menuBtn = document.getElementById('menuBtn');
+
+  function closeMenu() {
+    sidebar.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  navEl.addEventListener('click', function (e) {
+    const a = e.target.closest('a');
+    if (!a) return;
+    openTopic(a.getAttribute('href').slice(1));
+    closeMenu();
+  });
+
+  window.addEventListener('hashchange', function () {
+    openTopic(decodeURIComponent(location.hash.slice(1)));
+  });
+  openTopic(decodeURIComponent(location.hash.slice(1)));
+
+  menuBtn.addEventListener('click', function () {
+    const open = sidebar.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  /* ------------------------------------------------------------
+     Search
+     ------------------------------------------------------------ */
+  const searchEl = document.getElementById('search');
+  const noResults = document.getElementById('noResults');
+
+  function applyFilter() {
+    const q = searchEl.value.trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    topics.forEach(function (t) {
+      const match = words.every(function (w) { return t._hay.indexOf(w) !== -1; });
+      t._card.hidden = !match;
+      t._nav.hidden = !match;
+      if (words.length && match) t._card.open = true;
+    });
+    parts.forEach(function (p) {
+      const any = topics.some(function (t) { return t.part === p.id && !t._card.hidden; });
+      p._sec.hidden = !any;
+      p._nav.hidden = !any;
+    });
+    noResults.hidden = !(words.length && topics.every(function (t) { return t._card.hidden; }));
+  }
+  searchEl.addEventListener('input', applyFilter);
+
+  document.addEventListener('keydown', function (e) {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) {
+      e.preventDefault();
+      searchEl.focus();
+    }
+    if (e.key === 'Escape') closeMenu();
+  });
+
+  /* ------------------------------------------------------------
+     Theme
+     ------------------------------------------------------------ */
+  const themeBtn = document.getElementById('themeBtn');
+
+  function applyTheme(mode) {
+    const t = mode === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    themeBtn.textContent = t === 'light' ? 'Dark mode' : 'Light mode';
+  }
+
+  applyTheme(store.get(THEME_KEY, 'dark'));
+  themeBtn.addEventListener('click', function () {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    store.set(THEME_KEY, next);
+  });
+
+  /* ------------------------------------------------------------
+     Tool 1: Pre-trade checklist
+     ------------------------------------------------------------ */
+  const clList = document.getElementById('clList');
+  const clDone = document.getElementById('clDone');
+
+  function updateChecklistCount() {
+    const state = store.get(CHECK_KEY, {});
+    const done = CHECK_ITEMS.filter(function (_, i) { return !!state[i]; }).length;
+    clDone.textContent = done + ' of ' + CHECK_ITEMS.length + ' ready. Trade only when all are ticked.';
+  }
+
+  function renderChecklist() {
+    const state = store.get(CHECK_KEY, {});
+    clList.textContent = '';
+    CHECK_ITEMS.forEach(function (label, i) {
+      const li = el('li');
+      const lab = el('label');
+      const cb = el('input', { type: 'checkbox', 'data-i': String(i) });
+      if (state[i]) cb.checked = true;
+      lab.append(cb, el('span', null, label));
+      li.append(lab);
+      clList.append(li);
+    });
+    updateChecklistCount();
+  }
+
+  clList.addEventListener('change', function (e) {
+    if (!e.target.matches('input[type="checkbox"]')) return;
+    const state = store.get(CHECK_KEY, {});
+    state[e.target.getAttribute('data-i')] = e.target.checked;
+    store.set(CHECK_KEY, state);
+    updateChecklistCount();
+  });
+
+  document.getElementById('clReset').addEventListener('click', function () {
+    store.set(CHECK_KEY, {});
+    renderChecklist();
+  });
+
+  /* ------------------------------------------------------------
+     Tool 2: Position size calculator
+     ------------------------------------------------------------ */
+  const sizeForm = document.getElementById('sizeForm');
+  const sizeOut = document.getElementById('sizeOut');
+
+  function calcSize() {
+    const f = sizeForm.elements;
+    const account = toNum(f.account.value);
+    const risk = toNum(f.risk.value);
+    const entry = toNum(f.entry.value);
+    const stop = toNum(f.stop.value);
+    const errs = [];
+    if (!(account > 0)) errs.push('Enter an account size above 0.');
+    if (!(risk > 0 && risk <= 100)) errs.push('Enter a risk % above 0 and up to 100.');
+    if (!(entry > 0)) errs.push('Enter an entry price above 0.');
+    if (!(stop > 0)) errs.push('Enter a stop price above 0.');
+    if (entry > 0 && stop > 0 && entry === stop) errs.push('Entry and stop must differ, or the stop distance is zero.');
+
+    sizeOut.textContent = '';
+    if (errs.length) {
+      sizeOut.append(errList(errs));
+      return;
+    }
+    const riskAmount = account * risk / 100;
+    const distance = Math.abs(entry - stop);
+    const size = riskAmount / distance;
+    sizeOut.append(defList([
+      ['Risk amount', money(riskAmount)],
+      ['Stop distance', num(distance, 2) + ' price units'],
+      ['Position size', num(size, 4) + ' units'],
+      ['Max loss if stopped out', money(riskAmount)]
+    ]));
+    sizeOut.append(el('p', { class: 'msg' }, 'Before fees and slippage. For options, divide the risk amount by (premium × contract multiplier) instead.'));
+  }
+
+  sizeForm.addEventListener('input', calcSize);
+  sizeForm.addEventListener('submit', function (e) { e.preventDefault(); calcSize(); });
+
+  /* ------------------------------------------------------------
+     Tool 3: Expectancy calculator
+     ------------------------------------------------------------ */
+  const expForm = document.getElementById('expForm');
+  const expOut = document.getElementById('expOut');
+
+  function calcExpectancy() {
+    const f = expForm.elements;
+    const trades = toNum(f.trades.value);
+    const wins = toNum(f.wins.value);
+    const aw = toNum(f.aw.value);
+    const al = toNum(f.al.value);
+    const errs = [];
+    if (!(Number.isInteger(trades) && trades >= 1)) errs.push('Enter a whole number of trades, at least 1.');
+    if (!Number.isInteger(wins) || wins < 0 || wins > trades) errs.push('Wins must be a whole number from 0 up to the number of trades.');
+    if (!(aw >= 0)) errs.push('Average win must be 0 or more.');
+    if (!(al >= 0)) errs.push('Average loss must be 0 or more (enter it as a positive number).');
+
+    expOut.textContent = '';
+    if (errs.length) {
+      expOut.append(errList(errs));
+      return;
+    }
+    const winRate = wins / trades;
+    const lossRate = 1 - winRate;
+    const expectancy = winRate * aw - lossRate * al;
+
+    let verdict;
+    if (trades < 30) {
+      verdict = 'Insufficient sample size: fewer than 30 trades. The result is not reliable yet.';
+    } else if (expectancy > 0) {
+      verdict = 'Positive expectancy: on average each trade adds to the account. Keep verifying with more trades.';
+    } else if (expectancy < 0) {
+      verdict = 'Negative expectancy: on average each trade loses. Revise the rules before risking more.';
+    } else {
+      verdict = 'Breakeven: no average edge yet.';
+    }
+
+    expOut.append(defList([
+      ['Win rate', (winRate * 100).toFixed(1) + '%'],
+      ['Loss rate', (lossRate * 100).toFixed(1) + '%'],
+      ['Expectancy per trade', (expectancy >= 0 ? '+' : '') + expectancy.toFixed(2)]
+    ]));
+    expOut.append(el('p', { class: 'verdict' }, verdict));
+  }
+
+  expForm.addEventListener('input', calcExpectancy);
+  expForm.addEventListener('submit', function (e) { e.preventDefault(); calcExpectancy(); });
+
+  /* ------------------------------------------------------------
+     Tool 4: Trade journal
+     ------------------------------------------------------------ */
+  const jForm = document.getElementById('journalForm');
+  const jMsg = document.getElementById('journalMsg');
+  const jBody = document.getElementById('journalBody');
+
+  MISTAKES.forEach(function (m) {
+    jForm.elements.mistake.append(el('option', { value: m[0] }, m[1]));
+  });
+
+  function mistakeLabel(v) {
+    const m = MISTAKES.find(function (x) { return x[0] === v; });
+    return m ? m[1] : (v || 'None');
+  }
+
+  jForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const f = jForm.elements;
+    const date = f.date.value;
+    const market = f.market.value.trim();
+    const entry = toNum(f.entry.value);
+    const stop = toNum(f.stop.value);
+    const target = f.target.value.trim() === '' ? null : toNum(f.target.value);
+    const size = f.size.value.trim() === '' ? null : toNum(f.size.value);
+    const outcome = f.outcome.value.trim() === '' ? null : toNum(f.outcome.value);
+
+    const errs = [];
+    if (!date) errs.push('Date is required.');
+    if (!market) errs.push('Market is required.');
+    if (!(entry > 0)) errs.push('Entry must be above 0.');
+    if (!(stop > 0)) errs.push('Stop must be above 0.');
+    if (entry > 0 && entry === stop) errs.push('Entry and stop cannot be equal.');
+    if (target !== null && !(target >= 0)) errs.push('Target must be 0 or more.');
+    if (size !== null && !(size >= 0)) errs.push('Size must be 0 or more.');
+    if (outcome !== null && !Number.isFinite(outcome)) errs.push('Outcome must be a number (R multiple) or blank.');
+    if (errs.length) {
+      jMsg.textContent = errs.join(' ');
+      return;
+    }
+
+    const record = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      date: date,
+      market: market,
+      setup: f.setup.value.trim(),
+      direction: f.direction.value,
+      entry: entry,
+      stop: stop,
+      target: target,
+      size: size,
+      reasonEntry: f.reasonEntry.value.trim(),
+      reasonExit: f.reasonExit.value.trim(),
+      outcome: outcome,
+      mistake: f.mistake.value
+    };
+    const list = store.get(JOURNAL_KEY, []);
+    list.push(record);
+    store.set(JOURNAL_KEY, list);
+    jForm.reset();
+    jMsg.textContent = 'Saved.';
+    renderJournal();
+    renderReview();
+  });
+
+  function cell(v) {
+    return el('td', null, v === null || v === undefined ? '' : String(v));
+  }
+
+  function renderJournal() {
+    const rows = store.get(JOURNAL_KEY, []);
+    jBody.textContent = '';
+    if (!rows.length) {
+      const tr = el('tr');
+      tr.append(el('td', { colspan: '13', class: 'empty' }, 'No entries yet. Save your first trade above.'));
+      jBody.append(tr);
+      return;
+    }
+    rows.slice().reverse().forEach(function (r) {
+      const tr = el('tr');
+      const rText = r.outcome === null || r.outcome === undefined
+        ? 'Open'
+        : (r.outcome > 0 ? '+' : '') + Number(r.outcome).toFixed(2) + 'R';
+      tr.append(
+        cell(r.date), cell(r.market), cell(r.setup), cell(r.direction === 'short' ? 'Short' : 'Long'),
+        cell(r.entry), cell(r.stop), cell(r.target), cell(r.size), cell(rText),
+        cell(mistakeLabel(r.mistake)), cell(r.reasonEntry), cell(r.reasonExit)
+      );
+      const act = el('td');
+      act.append(el('button', {
+        class: 'btn danger', type: 'button', 'data-del': r.id,
+        'aria-label': 'Delete entry ' + r.date + ' ' + r.market
+      }, 'Delete'));
+      tr.append(act);
+      jBody.append(tr);
+    });
+  }
+
+  jBody.addEventListener('click', function (e) {
+    const btn = e.target.closest('button[data-del]');
+    if (!btn) return;
+    if (!window.confirm('Delete this journal entry? This cannot be undone.')) return;
+    const id = btn.getAttribute('data-del');
+    store.set(JOURNAL_KEY, store.get(JOURNAL_KEY, []).filter(function (r) { return r.id !== id; }));
+    renderJournal();
+    renderReview();
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    const rows = store.get(JOURNAL_KEY, []);
+    if (!rows.length) {
+      jMsg.textContent = 'Nothing to export yet.';
+      return;
+    }
+    const cols = ['date', 'market', 'setup', 'direction', 'entry', 'stop', 'target', 'size', 'outcome', 'mistake', 'reasonEntry', 'reasonExit'];
+    const esc = function (v) {
+      if (v === null || v === undefined) return '';
+      let s = String(v);
+      if (typeof v === 'string' && /^[=+\-@]/.test(s)) s = "'" + s;
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const csv = [cols.join(',')].concat(rows.map(function (r) {
+      return cols.map(function (c) { return esc(r[c]); }).join(',');
+    })).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = el('a', { href: url, download: 'trade-journal.csv' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    jMsg.textContent = 'CSV exported.';
+  });
+
+  /* ------------------------------------------------------------
+     Tool 5: Review summary
+     ------------------------------------------------------------ */
+  function renderReview() {
+    const rows = store.get(JOURNAL_KEY, []);
+    const box = document.getElementById('review');
+    box.textContent = '';
+    const scored = rows.filter(function (r) {
+      return typeof r.outcome === 'number' && Number.isFinite(r.outcome);
+    });
+    const wins = scored.filter(function (r) { return r.outcome > 0; }).length;
+    const winRate = scored.length ? (wins / scored.length * 100).toFixed(1) + '%' : 'n/a';
+    const avgR = scored.length
+      ? (scored.reduce(function (s, r) { return s + r.outcome; }, 0) / scored.length).toFixed(2) + 'R'
+      : 'n/a';
+    const pairs = [
+      ['Total trades', String(rows.length)],
+      ['Trades with an outcome', String(scored.length)],
+      ['Win rate', winRate],
+      ['Average R', avgR]
+    ];
+    MISTAKES.forEach(function (m) {
+      const n = rows.filter(function (r) { return r.mistake === m[0]; }).length;
+      pairs.push(['Mistake: ' + m[1], String(n)]);
+    });
+    box.append(defList(pairs));
+    box.append(el('p', { class: 'msg' }, 'A win is an outcome above 0R. Break-even counts as not a win.'));
+    if (scored.length && scored.length < 30) {
+      box.append(el('p', { class: 'msg' }, 'Fewer than 30 scored trades: treat these figures as early and unreliable.'));
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Print: open all cards, restore afterwards
+     ------------------------------------------------------------ */
+  window.addEventListener('beforeprint', function () {
+    document.querySelectorAll('details').forEach(function (d) {
+      d.setAttribute('data-was-open', d.open ? '1' : '0');
+      d.open = true;
+    });
+  });
+  window.addEventListener('afterprint', function () {
+    document.querySelectorAll('details').forEach(function (d) {
+      if (d.getAttribute('data-was-open') === '0') d.open = false;
+      d.removeAttribute('data-was-open');
+    });
+  });
+
+  /* ------------------------------------------------------------
+     Init
+     ------------------------------------------------------------ */
+  document.getElementById('updatedTop').textContent = LAST_UPDATED;
+  document.getElementById('updated').textContent = LAST_UPDATED;
+  renderChecklist();
+  calcSize();
+  calcExpectancy();
+  renderJournal();
+  renderReview();
+})();
+</script>
+</body>
+</html>
